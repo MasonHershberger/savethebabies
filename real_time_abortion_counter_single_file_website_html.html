@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Real‑Time Abortion Counter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html, body { height: 100%; }
+    .mono { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-full bg-neutral-950 text-neutral-100">
+  <header class="p-6 border-b border-neutral-800 bg-neutral-900/40 sticky top-0 backdrop-blur">
+    <div class="max-w-5xl mx-auto flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-semibold">Real‑Time Abortion Counter</h1>
+        <p class="text-sm text-neutral-400">A simple, transparent estimate that updates continuously. Choose your data source below.</p>
+      </div>
+      <div class="flex gap-2">
+        <a href="#methodology" class="text-xs px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700">Methodology</a>
+        <a href="#sources" class="text-xs px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700">Sources</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-6">
+    <!-- Controls -->
+    <section class="grid md:grid-cols-2 gap-4 items-end">
+      <label class="block">
+        <span class="text-sm text-neutral-400">Data source</span>
+        <select id="sourceSelect" class="w-full mt-1 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2">
+          <option value="us_gutt_2024">United States — Guttmacher 2024 (clinician‑provided)</option>
+          <option value="us_gutt_2023">United States — Guttmacher 2023 (clinician‑provided)</option>
+          <option value="us_cdc_2022">United States — CDC 2022 (reported legal)</option>
+          <option value="world_who">Worldwide — WHO 2015–2019 avg</option>
+        </select>
+      </label>
+
+      <div class="grid grid-cols-2 gap-4">
+        <label class="block">
+          <span class="text-sm text-neutral-400">Anchor year (for year‑to‑date estimate)</span>
+          <input id="anchorYear" type="number" class="w-full mt-1 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2" />
+        </label>
+        <label class="block">
+          <span class="text-sm text-neutral-400">Override annual total (optional)</span>
+          <input id="overrideAnnual" type="number" class="w-full mt-1 bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2" placeholder="leave blank to use source" />
+        </label>
+      </div>
+    </section>
+
+    <!-- Counters -->
+    <section class="mt-6 grid gap-6 md:grid-cols-3">
+      <div class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800">
+        <div class="text-neutral-400 text-sm">Estimated so far this year</div>
+        <div id="ytd" class="text-4xl md:text-5xl font-semibold mono mt-2">0</div>
+      </div>
+      <div class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800">
+        <div class="text-neutral-400 text-sm">Per day</div>
+        <div id="perDay" class="text-4xl md:text-5xl font-semibold mono mt-2">0</div>
+      </div>
+      <div class="p-5 rounded-2xl bg-neutral-900 border border-neutral-800">
+        <div class="text-neutral-400 text-sm">Per minute</div>
+        <div id="perMinute" class="text-4xl md:text-5xl font-semibold mono mt-2">0</div>
+      </div>
+    </section>
+
+    <section class="mt-6 p-5 rounded-2xl bg-neutral-900 border border-neutral-800">
+      <div class="text-neutral-400 text-sm">Since you opened this page</div>
+      <div id="sinceOpen" class="text-5xl md:text-6xl font-semibold mono mt-2">0</div>
+    </section>
+
+    <section id="methodology" class="mt-10 prose prose-invert max-w-none">
+      <h2>Methodology</h2>
+      <p>
+        This page <strong>does not observe events in real time</strong>. It uses the latest full‑year
+        totals from your selected source and converts them into a per‑second rate by dividing the
+        annual total by the number of seconds in a year (365 days). The <em>year‑to‑date</em> counter
+        starts at midnight of the anchor year in your local timezone and increases continuously at
+        the per‑second rate. “Since you opened this page” shows only the increment from when you
+        loaded the page.
+      </p>
+      <p>
+        Numbers are <strong>estimates</strong>. CDC figures are based on state reports of legal induced abortions
+        and omit some jurisdictions; Guttmacher estimates include clinician‑provided abortions and may
+        exclude self‑managed abortions outside the formal health system. The WHO global figure is a
+        modeled average for 2015–2019. Use the override to plug in your own totals if you prefer
+        different assumptions.
+      </p>
+    </section>
+
+    <section id="sources" class="mt-10 prose prose-invert max-w-none">
+      <h2>Sources</h2>
+      <ul>
+        <li>
+          <a class="underline" href="https://www.guttmacher.org/news-release/2025/guttmacher-institute-releases-full-year-us-abortion-data-2024" target="_blank" rel="noopener">Guttmacher Institute (2024 full‑year estimate)</a>
+        </li>
+        <li>
+          <a class="underline" href="https://www.guttmacher.org/2024/03/despite-bans-number-abortions-united-states-increased-2023" target="_blank" rel="noopener">Guttmacher Institute (2023 estimate)</a>
+        </li>
+        <li>
+          <a class="underline" href="https://www.cdc.gov/mmwr/volumes/73/ss/ss7307a1.htm" target="_blank" rel="noopener">CDC Abortion Surveillance — United States, 2022</a>
+        </li>
+        <li>
+          <a class="underline" href="https://www.who.int/data/gho/data/indicators/indicator-details/GHO/SRH_ABORTION_RATE" target="_blank" rel="noopener">WHO global abortion rate (methodology & 2015–2019 averages)</a>
+        </li>
+      </ul>
+    </section>
+
+    <footer class="mt-16 mb-8 text-center text-xs text-neutral-500">
+      Built for transparency. Figures are estimates; see sources for caveats.
+    </footer>
+  </main>
+
+  <script>
+    // === Config: latest known full-year totals ===
+    const SOURCES = {
+      us_gutt_2024: {
+        label: 'United States — Guttmacher 2024 (clinician‑provided)',
+        annual: 1038100, // 1,038,100
+        link: 'https://www.guttmacher.org/news-release/2025/guttmacher-institute-releases-full-year-us-abortion-data-2024'
+      },
+      us_gutt_2023: {
+        label: 'United States — Guttmacher 2023 (clinician‑provided)',
+        annual: 1037000, // 1,037,000
+        link: 'https://www.guttmacher.org/2024/03/despite-bans-number-abortions-united-states-increased-2023'
+      },
+      us_cdc_2022: {
+        label: 'United States — CDC 2022 (reported legal)',
+        annual: 613383, // 613,383
+        link: 'https://www.cdc.gov/mmwr/volumes/73/ss/ss7307a1.htm'
+      },
+      world_who: {
+        label: 'Worldwide — WHO 2015–2019 avg',
+        annual: 73000000, // 73,000,000
+        link: 'https://www.who.int/data/gho/data/indicators/indicator-details/GHO/SRH_ABORTION_RATE'
+      }
+    };
+
+    // DOM elements
+    const sourceSelect = document.getElementById('sourceSelect');
+    const anchorYearEl = document.getElementById('anchorYear');
+    const overrideAnnualEl = document.getElementById('overrideAnnual');
+
+    const ytdEl = document.getElementById('ytd');
+    const perDayEl = document.getElementById('perDay');
+    const perMinuteEl = document.getElementById('perMinute');
+    const sinceOpenEl = document.getElementById('sinceOpen');
+
+    // Defaults
+    const now = new Date();
+    anchorYearEl.value = now.getFullYear();
+
+    let state = {
+      annual: SOURCES[sourceSelect.value].annual,
+      perSecond: 0,
+      openedAt: Date.now(),
+    };
+
+    function secondsInYear(year) {
+      const start = new Date(year, 0, 1);
+      const end = new Date(year + 1, 0, 1);
+      return (end - start) / 1000;
+    }
+
+    function fmt(n) {
+      // Show 0 decimals for large numbers, 2 for smaller
+      if (n >= 1000) return Math.floor(n).toLocaleString();
+      return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+    }
+
+    function recompute() {
+      const source = SOURCES[sourceSelect.value];
+      const override = parseFloat(overrideAnnualEl.value);
+      state.annual = Number.isFinite(override) ? override : source.annual;
+
+      const year = parseInt(anchorYearEl.value) || new Date().getFullYear();
+      const secsYear = secondsInYear(year);
+      state.perSecond = state.annual / secsYear;
+
+      // Static rates
+      perDayEl.textContent = fmt(state.annual / 365);
+      perMinuteEl.textContent = fmt(state.perSecond * 60);
+
+      // Force an immediate paint of YTD/Since Open
+      tick();
+    }
+
+    function tick() {
+      const year = parseInt(anchorYearEl.value) || new Date().getFullYear();
+      const startOfYear = new Date(year, 0, 1).getTime();
+      const now = Date.now();
+
+      const elapsedSinceYearStart = (now - startOfYear) / 1000; // seconds
+      const ytd = Math.max(0, elapsedSinceYearStart * state.perSecond);
+      ytdEl.textContent = fmt(ytd);
+
+      const sinceOpen = (now - state.openedAt) / 1000 * state.perSecond;
+      sinceOpenEl.textContent = fmt(sinceOpen);
+
+      requestAnimationFrame(tick);
+    }
+
+    // Event listeners
+    sourceSelect.addEventListener('change', recompute);
+    anchorYearEl.addEventListener('input', recompute);
+    overrideAnnualEl.addEventListener('input', recompute);
+
+    // Init
+    recompute();
+  </script>
+</body>
+</html>
